@@ -1,3 +1,16 @@
+<?php
+require_once __DIR__ . '/bootstrap.php';
+$user = require_user();
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    require_post();
+    $_SESSION = [];
+    $params = session_get_cookie_params();
+    setcookie(session_name(), '', ['expires' => time() - 42000, 'path' => $params['path'], 'secure' => $params['secure'], 'httponly' => true, 'samesite' => 'Lax']);
+    session_destroy();
+    header('Location: index.html', true, 303);
+    exit;
+}
+?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -34,10 +47,10 @@
     <div class="card shadow border-0 rounded-4 mx-auto text-center p-4" style="max-width: 520px;">
         <h3 class="fw-bold mb-3" style="color:#4a148c;">Account Information</h3>
 
-        <p class="mb-2"><strong>Name:</strong> <span id="userName">Guest</span></p>
-        <p class="mb-4"><strong>Email:</strong> <span id="userEmail">Not available</span></p>
+        <p class="mb-2"><strong>Name:</strong> <span><?= h($user['name']) ?></span></p>
+        <p class="mb-4"><strong>Email:</strong> <span><?= h($user['email']) ?></span></p>
 
-        <button class="btn btn-danger w-100 mb-3" onclick="confirmLogout()">Confirm Logout</button>
+        <form method="post"><?= csrf_field() ?><button type="submit" class="btn btn-danger w-100 mb-3">Confirm Logout</button></form>
         <a href="index.html" class="btn btn-outline-primary w-100">Cancel</a>
     </div>
 </div>
@@ -48,26 +61,6 @@
     </div>
 </footer>
 
-<script>
-const name = localStorage.getItem("userName") || "Guest";
-const email = localStorage.getItem("userEmail") || "Not available";
-
-document.getElementById("userName").innerText = name;
-document.getElementById("userEmail").innerText = email;
-
-function confirmLogout() {
-    localStorage.removeItem("auth_token");
-    localStorage.removeItem("isLoggedIn");
-    localStorage.removeItem("isAdmin");
-    localStorage.removeItem("userId");
-    localStorage.removeItem("userName");
-    localStorage.removeItem("userEmail");
-
-    alert("You have been logged out successfully.");
-    window.location.href = "index.html";
-    
-}
-</script>
 
 </body>
 </html>

@@ -25,8 +25,9 @@ class Booking {
     }
 
     public function getBookingById($bookingId) {
-        $sql = "SELECT 
+        $sql = "SELECT
                     bookings.id,
+                    bookings.user_id,
                     bookings.quantity,
                     bookings.total_price,
                     bookings.booking_date,

@@ -1,9 +1,4 @@
 <?php
-require_once '../db.php';
-require_once '../event_bl.php';
-
-header('Content-Type: application/json');
-
-$eventBL = new EventBL($conn);
-echo json_encode($eventBL->getEvents());
-?>
+define('JSON_RESPONSE', true);
+require_once __DIR__ . '/bootstrap.php';
+json_response(event_service()->getEvents());

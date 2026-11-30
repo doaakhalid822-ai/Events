@@ -25,20 +25,20 @@ DELIMITER $$
 --
 -- الإجراءات
 --
-CREATE DEFINER=`root`@`localhost` PROCEDURE `add_event` (IN `p_title` VARCHAR(100), IN `p_city` VARCHAR(50), IN `p_price` INT, IN `p_image` VARCHAR(255), IN `p_description` TEXT, IN `p_full_location` VARCHAR(255), IN `p_event_date` VARCHAR(100), IN `p_event_time` VARCHAR(100))   BEGIN
+CREATE PROCEDURE `add_event` (IN `p_title` VARCHAR(100), IN `p_city` VARCHAR(50), IN `p_price` INT, IN `p_image` VARCHAR(255), IN `p_description` TEXT, IN `p_full_location` VARCHAR(255), IN `p_event_date` VARCHAR(100), IN `p_event_time` VARCHAR(100))   BEGIN
     INSERT INTO events (title, city, price, image, description, full_location, event_date, event_time)
     VALUES (p_title, p_city, p_price, p_image, p_description, p_full_location, p_event_date, p_event_time);
 END$$
 
-CREATE DEFINER=`root`@`localhost` PROCEDURE `delete_event` (IN `p_id` INT)   BEGIN
+CREATE PROCEDURE `delete_event` (IN `p_id` INT)   BEGIN
     DELETE FROM events WHERE id = p_id;
 END$$
 
-CREATE DEFINER=`root`@`localhost` PROCEDURE `get_events` ()   BEGIN
+CREATE PROCEDURE `get_events` ()   BEGIN
     SELECT * FROM events;
 END$$
 
-CREATE DEFINER=`root`@`localhost` PROCEDURE `update_event` (IN `p_id` INT, IN `p_title` VARCHAR(100), IN `p_city` VARCHAR(50), IN `p_price` INT, IN `p_image` VARCHAR(255), IN `p_description` TEXT, IN `p_full_location` VARCHAR(255), IN `p_event_date` VARCHAR(100), IN `p_event_time` VARCHAR(100))   BEGIN
+CREATE PROCEDURE `update_event` (IN `p_id` INT, IN `p_title` VARCHAR(100), IN `p_city` VARCHAR(50), IN `p_price` INT, IN `p_image` VARCHAR(255), IN `p_description` TEXT, IN `p_full_location` VARCHAR(255), IN `p_event_date` VARCHAR(100), IN `p_event_time` VARCHAR(100))   BEGIN
     UPDATE events
     SET title = p_title,
         city = p_city,
@@ -98,12 +98,10 @@ CREATE TABLE `events` (
 --
 
 INSERT INTO `events` (`id`, `title`, `city`, `price`, `image`, `description`, `full_location`, `event_date`, `event_time`) VALUES
-(1, 'Al Safia Garden', 'Madinah', 80, 'assets/thirdevent.jpeg', 'A cultural tour in the museum and garden of Al Safia in Madinah.', 'At-Turaif District, Diriyah', 'October 25, 2026', '06:00 PM - 12:00 AM'),
-(2, 'Diriyah Nights', 'Riyadh', 150, 'assets/Diriyahevent.jpeg', 'Experience the magic of Diriyah Nights in the historic district of At-Turaif.', 'Al Safia District, Madinah', 'November 10, 2026', '04:00 PM - 11:00 PM'),
+(1, 'Al Safia Garden', 'Madinah', 80, 'assets/thirdevent.jpeg', 'A cultural tour in the museum and garden of Al Safia in Madinah.', 'Al Safia District, Madinah', 'October 25, 2026', '06:00 PM - 12:00 AM'),
+(2, 'Diriyah Nights', 'Riyadh', 150, 'assets/Diriyahevent.jpeg', 'Experience the magic of Diriyah Nights in the historic district of At-Turaif.', 'At-Turaif District, Diriyah', 'November 10, 2026', '04:00 PM - 11:00 PM'),
 (3, 'Formula 1 - Jeddah', 'Jeddah', 450, 'assets/Seconedevent.jpeg', 'The fastest street race in the world on the Jeddah Corniche.', 'Jeddah Corniche Circuit', 'March 15, 2026', '08:00 PM - 11:00 PM'),
-(6, 'The Taif Rose Festival', 'Al-Taif', 100, 'assets/Taif.jpg', 'The Taif Rose Festival is a vibrant annual celebration held in Saudi Arabia\'s \"City of Roses\" to mark the harvest season of the world-famous Taif Rose. Usually taking place between March and May, the festival transforms the city into a fragrant oasis of color and heritage.', 'Al-taif - Ar Ruddaf Park', 'April 15 - 30 March', '8 am - 12 pm'),
-(8, 'سبيستون', 'Riyadh', 50000, 'assets/space.jpg', 'اناشيد', 'here', 'october 29 2026', '04:00 PM - 06:00 PM'),
-(9, 'اثبمبم', 'Riyadh', 42024040, 'assets/space.jpg', 'ينيننيني', 'here', 'october 29 2026', '04:00 PM - 06:00 PM');
+(6, 'The Taif Rose Festival', 'Al-Taif', 100, 'assets/Taif.jpg', 'The Taif Rose Festival is a vibrant annual celebration held in Saudi Arabia\'s \"City of Roses\" to mark the harvest season of the world-famous Taif Rose. Usually taking place between March and May, the festival transforms the city into a fragrant oasis of color and heritage.', 'Al-taif - Ar Ruddaf Park', 'April 15 - 30, 2026', '8 am - 12 pm');
 
 -- --------------------------------------------------------
 
@@ -115,7 +113,7 @@ CREATE TABLE `users` (
   `id` int(11) NOT NULL,
   `name` varchar(100) DEFAULT NULL,
   `email` varchar(100) DEFAULT NULL,
-  `password` varchar(100) DEFAULT NULL,
+  `password` varchar(255) DEFAULT NULL,
   `role` varchar(20) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -124,10 +122,8 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id`, `name`, `email`, `password`, `role`) VALUES
-(1, 'doaa', 'doaa@gmail.com', '111', 'admin'),
-(2, 'fai', 'fai@gmail.com', '111', 'admin'),
-(3, 'jumana', 'jumana@gmail.com', '123', 'user'),
-(4, 'thahab', 'thahab@gmail.com', '1234', 'user');
+(1, 'Demo Admin', 'admin@example.test', '$2y$10$fu6MDakhSC3plhQN6a0Wb.9m0v1boMF1103iAFAWcmF4QWWfl13ba', 'admin'),
+(2, 'Demo Customer', 'user@example.test', '$2y$10$jFZkUdwMC3ol.KuY83Rof.mTrfvudVZTvzTRNRrZDNWClzvzVbje.', 'user');
 
 --
 -- Indexes for dumped tables

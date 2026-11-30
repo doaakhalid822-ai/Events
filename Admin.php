@@ -1,19 +1,11 @@
 <?php
-$apiBase = "http://172.20.10.2/event-system"; // التعديل على الـ IP هنا
-
-$json = @file_get_contents($apiBase . "/get_events.php"); // تغيير الرابط هنا
-$events = json_decode($json, true);
-
-if (!is_array($events)) {
-    $events = [];
-}
-
-$events = array_reverse($events);
+require_once __DIR__ . '/bootstrap.php';
+require_user(true);
+$events = array_reverse(event_service()->getEvents());
 $totalEvents = count($events);
-
-// مؤقتًا
-$totalBookings = 0;
-$totalRevenue = 0;
+$stats = db()->query('SELECT COUNT(*) AS bookings, COALESCE(SUM(total_price), 0) AS value FROM bookings')->fetch();
+$totalBookings = $stats['bookings'];
+$totalRevenue = $stats['value'];
 ?>
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
@@ -22,21 +14,6 @@ $totalRevenue = 0;
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin Dashboard - Saudi Events</title>
 
-    <script>
-        const params = new URLSearchParams(window.location.search);
-
-        if (params.get('auth') === '1' && params.get('role') === 'admin') {
-            localStorage.setItem('isLoggedIn', 'true');
-            localStorage.setItem('isAdmin', 'true');
-            localStorage.setItem('userId', params.get('id') || '');
-            localStorage.setItem('userName', params.get('name') || '');
-        }
-
-        if (localStorage.getItem('isAdmin') !== 'true') {
-            alert("Access Denied! Admins only.");
-            window.location.href = "login-new.php";
-        }
-    </script>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
@@ -190,8 +167,7 @@ $totalRevenue = 0;
         <a href="index.html">View Website</a>
         <a href="Events.php">All Events</a>
         <a href="logout.php">Logout</a>
-        <hr>
-        <a href="javascript:void(0)" onclick="logoutAdmin()" class="logout-admin">Logout</a>
+
     </nav>
 
     <main class="main-content">
@@ -212,14 +188,14 @@ $totalRevenue = 0;
 
             <div class="col-md-4">
                 <div class="card card-stats p-3 border-start border-success border-4">
-                    <h6 class="text-muted">Active Bookings</h6>
+                    <h6 class="text-muted">Total Bookings</h6>
                     <h3 class="fw-bold"><?= $totalBookings ?></h3>
                 </div>
             </div>
 
             <div class="col-md-4">
                 <div class="card card-stats p-3 border-start border-warning border-4">
-                    <h6 class="text-muted">Revenue</h6>
+                    <h6 class="text-muted">Booking Value (Demo)</h6>
                     <h3 class="fw-bold text-success"><?= $totalRevenue ?> SAR</h3>
                 </div>
             </div>
@@ -247,16 +223,16 @@ $totalRevenue = 0;
                                 <td><?= htmlspecialchars($event['city']) ?></td>
                                 <td><?= htmlspecialchars($event['price']) ?> SAR</td>
                                 <td>
-                                    <a href="http://172.20.10.2/event-system/edit_event.php?id=<?= urlencode($event['id']) ?>"
+                                    <a href="edit_event.php?id=<?= urlencode($event['id']) ?>"
                                        class="btn btn-sm btn-outline-primary">
                                        Update
                                     </a>
 
-                                    <a href="http://172.20.10.2/event-system/delete_event.php?id=<?= urlencode($event['id']) ?>"
-                                       class="btn btn-sm btn-outline-danger"
-                                       onclick="return confirm('Are you sure you want to delete this event?')">
-                                       Delete
-                                    </a>
+                                    <form method="post" action="delete_event.php" class="d-inline" onsubmit="return confirm('Delete this event?')">
+<?= csrf_field() ?>
+<input type="hidden" name="id" value="<?= (int) $event['id'] ?>">
+<button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+</form>
                                 </td>
                             </tr>
                         <?php endforeach; ?>
@@ -280,7 +256,8 @@ $totalRevenue = 0;
             </div>
 
             <div class="modal-body p-4">
-                <form method="POST" action="http://172.20.10.2/event-system/add_event.php">
+                <form method="POST" action="add_event.php">
+<?= csrf_field() ?>
                     <div class="mb-3">
                         <label class="form-label fw-bold">Event Name</label>
                         <input type="text" name="title" class="form-control" required>
@@ -293,7 +270,7 @@ $totalRevenue = 0;
 
                     <div class="mb-3">
                         <label class="form-label fw-bold">Price (SAR)</label>
-                        <input type="number" name="price" class="form-control" required>
+                        <input type="number" name="price" min="0" max="1000000" step="1" class="form-control" required>
                     </div>
 
                     <div class="mb-3">
@@ -331,27 +308,7 @@ $totalRevenue = 0;
     </div>
 </div>
 
-<script>
-function logoutAdmin() {
-    localStorage.removeItem('isAdmin');
-    localStorage.removeItem('isLoggedIn');
-    localStorage.removeItem('userId');
-    localStorage.removeItem('userName');
-    window.location.href = "login-new.php";
-}
-</script>
-<script>
-const params = new URLSearchParams(window.location.search);
 
-if (params.get('auth') === '1') {
-    localStorage.setItem('isLoggedIn', 'true');
-    localStorage.setItem('isAdmin', params.get('role') === 'admin' ? 'true' : 'false');
-    localStorage.setItem('userId', params.get('id') || '');
-    localStorage.setItem('userName', params.get('name') || '');
-
-    window.history.replaceState({}, document.title, window.location.pathname);
-}
-</script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
