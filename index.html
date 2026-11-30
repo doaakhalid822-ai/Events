@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,21 +8,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
     <link rel="stylesheet" href="style.css" />
 </head>
-<script>
-function checkAdmin() {
-    const isLoggedIn = localStorage.getItem('isLoggedIn');
-    const isAdmin = localStorage.getItem('isAdmin');
 
-    if (isLoggedIn === 'true' && isAdmin === 'true') {
-        // يدخل الادمن
-        window.location.href = "Admin.php";
-    } else {
-        // يحوله للوجن
-        alert("Please login as Admin first");
-        window.location.href = "login-new.php";
-    }
-}
-</script>
 <body>
 
     <!-- Navbar -->
@@ -37,7 +23,7 @@ function checkAdmin() {
             </button>
 
             <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto">
+                <ul class="navbar-nav ms-auto" id="navLinks">
                     <li class="nav-item">
                         <a class="nav-link" href="index.html">Home</a>
                     </li>
@@ -47,15 +33,14 @@ function checkAdmin() {
                     <li class="nav-item">
                         <a class="nav-link" href="login-new.php">Login</a>
                     </li>
-                    
+
 
                       <li class="nav-item">
-    <a class="nav-link" href="#" onclick="checkAdmin()">Admin</a>
+    <a class="nav-link" href="Admin.php">Admin</a>
 </li>
 <li class="nav-item">
                     <a class="nav-link" href="logout.php">Logout</a>
                 </li>
-                    </li>
                 </ul>
             </div>
         </div>
@@ -74,7 +59,7 @@ function checkAdmin() {
 
     <!-- Main Content -->
     <main class="container my-5">
-        <h2 class="text-center mb-4">Latest upcoming events</h2>
+        <h2 class="text-center mb-4">Featured demo events</h2>
 
         <div class="row g-4">
 
@@ -120,18 +105,8 @@ function checkAdmin() {
             <p class="mb-0">© 2026 Saudi Events Booking System - All rights reserved</p>
         </div>
     </footer>
-<script>
-const params = new URLSearchParams(window.location.search);
 
-if (params.get('auth') === '1') {
-    localStorage.setItem('isLoggedIn', 'true');
-    localStorage.setItem('isAdmin', params.get('role') === 'admin' ? 'true' : 'false');
-    localStorage.setItem('userId', params.get('id') || '');
-    localStorage.setItem('userName', params.get('name') || '');
-
-    window.history.replaceState({}, document.title, window.location.pathname);
-}
-</script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="assets/nav.js"></script>
 </body>
 </html>

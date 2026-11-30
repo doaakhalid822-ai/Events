@@ -1,32 +1,12 @@
 <?php
-require_once 'db.php';
-require_once 'Booking.php';
-
-$presentationBase = "http://127.0.0.1:8081/event-system";
-
-$database = new Database();
-$conn = $database->connect();
-
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    die("Invalid request");
-}
-
-$userId = intval($_POST['user_id'] ?? 0);
-$eventId = intval($_POST['event_id'] ?? 0);
-$quantity = intval($_POST['quantity'] ?? 0);
-$totalPrice = intval($_POST['total_price'] ?? 0);
-
-if ($userId <= 0 || $eventId <= 0 || $quantity <= 0 || $totalPrice <= 0) {
-    die("Missing booking data");
-}
-
-$booking = new Booking($conn);
-$bookingId = $booking->addBooking($userId, $eventId, $quantity, $totalPrice);
-
-if ($bookingId) {
-  header("Location: http://127.0.0.1:8081/event-system/confirmation.php?id=" . $bookingId);
-exit();
-}
-
-die("Booking failed");
-?>
+require_once __DIR__ . '/bootstrap.php';
+require_once __DIR__ . '/Booking.php';
+$user = require_user();
+require_post();
+$event = find_event(positive_id($_POST['event_id'] ?? null));
+$quantity = filter_var($_POST['quantity'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 4]]);
+if ($quantity === false) fail(422, 'Choose between 1 and 4 tickets.');
+$total = (int) $event['price'] * $quantity;
+$bookingId = (new Booking(db()))->addBooking((int) $user['id'], (int) $event['id'], $quantity, $total);
+header('Location: confirmation.php?id=' . $bookingId, true, 303);
+exit;

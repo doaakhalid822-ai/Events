@@ -1,0 +1,8 @@
+Options -Indexes
+<FilesMatch "(?i)^(db(?:\.example)?\.php|bootstrap\.php|event_action\.php|User\.php|Booking\.php|event_bl\.php|event_dalnew\.php)$|\.(sql|log|ini|env|py)$">
+    Require all denied
+</FilesMatch>
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(?:\.git|scripts|tests)(?:/|$) - [F,L]
+</IfModule>

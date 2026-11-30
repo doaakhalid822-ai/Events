@@ -1,38 +1,8 @@
 <?php
-$dataBase = "http://172.20.10.2/event-system";
-$presentationBase = "http://127.0.0.1:8081/event-system";
-
-$eventId = isset($_GET['id']) ? intval($_GET['id']) : 0;
-
-if ($eventId <= 0) {
-    die("Invalid event ID.");
-}
-
-$json = @file_get_contents($dataBase . "/get_events.php");
-
-if ($json === false) {
-    die("Cannot connect to data device.");
-}
-
-$events = json_decode($json, true);
-
-if (!is_array($events)) {
-    die("Invalid data response.");
-}
-
-$event = null;
-
-foreach ($events as $e) {
-    if ((int)$e['id'] === $eventId) {
-        $event = $e;
-        break;
-    }
-}
-
-if (!$event) {
-    die("Event not found.");
-}
-
+require_once __DIR__ . '/bootstrap.php';
+$user = require_user();
+$eventId = positive_id($_GET['id'] ?? null);
+$event = find_event($eventId);
 $title = $event['title'] ?? '';
 $city = $event['city'] ?? '';
 $price = $event['price'] ?? 0;
@@ -107,17 +77,12 @@ $eventTime = $event['event_time'] ?? 'Time not available';
                     <div id="eventPrice" class="price-tag"><?= htmlspecialchars($price) ?> SAR</div>
                 </div>
 
-                <form id="bookingForm" method="POST" action="http://172.20.10.2/event-system/booking_process.php">
-                    <input type="hidden" name="event_id" value="<?= $eventId ?>">
-                    <input type="hidden" name="user_id" id="userIdInput">
-                    <input type="hidden" name="quantity" id="quantityInput">
-                    <input type="hidden" name="total_price" id="totalPriceInput">
-                    <input type="hidden" name="return_url" value="<?= $presentationBase ?>/confirmation.php">
-                    <input type="hidden" name="return_url" id="returnUrl">
-
-                    <div class="mb-3">
+                <form id="bookingForm" method="POST" action="booking_process.php">
+<?= csrf_field() ?>
+<input type="hidden" name="event_id" value="<?= $eventId ?>">
+<div class="mb-3">
                         <label class="form-label small fw-bold">Number of Tickets</label>
-                        <select id="ticketQty" class="form-select" required>
+                        <select name="quantity" id="ticketQty" class="form-select" required>
                             <option value="1">1 Ticket</option>
                             <option value="2">2 Tickets</option>
                             <option value="3">3 Tickets</option>
@@ -127,12 +92,12 @@ $eventTime = $event['event_time'] ?? 'Time not available';
 
                     <div class="mb-3">
                         <label class="form-label small fw-bold">Full Name</label>
-                        <input type="text" id="custName" class="form-control" placeholder="Enter your name" required minlength="3">
+                        <input type="text" id="custName" class="form-control" value="<?= h($user['name']) ?>" readonly>
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label small fw-bold">Email Address</label>
-                        <input type="email" id="custEmail" class="form-control" placeholder="name@example.com" required>
+                        <input type="email" id="custEmail" class="form-control" value="<?= h($user['email']) ?>" readonly>
                     </div>
 
                     <div class="total-price-box mb-4 d-flex justify-content-between align-items-center">
@@ -140,159 +105,23 @@ $eventTime = $event['event_time'] ?? 'Time not available';
                         <span id="totalPriceDisplay" class="h5 mb-0 fw-bold" style="color: #4a148c;">0 SAR</span>
                     </div>
 
-                    <h5 class="fw-bold mt-4 mb-3 small" style="color: #4a148c;">Payment Information</h5>
-                    <input type="text" class="form-control mb-3" placeholder="Card Number" required minlength="12" maxlength="16">
-
-                    <div class="row">
-                        <div class="col-6 mb-3">
-                            <input type="text" class="form-control" placeholder="MM/YY" required pattern="^(0[1-9]|1[0-2])\/([0-9]{2})$">
-                        </div>
-                        <div class="col-6 mb-3">
-                            <input type="text" class="form-control" placeholder="CVV" required pattern="^[0-9]{3,4}$">
-                        </div>
-                    </div>
-
-                    <button type="submit" class="btn-confirm mt-3 shadow">Confirm & Pay Now</button>
+                    <p class="text-muted">Demo booking only. No payment is collected.</p>
+<button type="submit" class="btn-confirm mt-3 shadow">Confirm Booking</button>
                 </form>
             </div>
         </div>
     </div>
 </div>
-<script>
-function login() {
-    const email = document.getElementById("email").value;
-    const password = document.getElementById("password").value;
 
-    fetch("http://172.20.10.2/event-system/login-api.php", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password })
-    })
-    .then(res => res.json())
-    .then(data => {
-        if (!data.success) {
-            alert("Login failed");
-            return;
-        }
 
-        // 🔥 حفظ التوكن في LocalStorage
-        localStorage.setItem("auth_token", data.token);
-
-        // تحويل المستخدم
-        window.location.href = "home.html";
-    });
-}
-</script>
-<script>
-const params = new URLSearchParams(window.location.search);
-
-if (params.get('auth') === '1') {
-    localStorage.setItem('isLoggedIn', 'true');
-    localStorage.setItem('isAdmin', params.get('role') === 'admin' ? 'true' : 'false');
-    localStorage.setItem('userId', params.get('id') || '');
-    localStorage.setItem('userName', params.get('name') || '');
-
-    window.history.replaceState({}, document.title, window.location.pathname + window.location.search.replace(/([?&])auth=1[^#]*/, ''));
-}
-</script>
-<script>
-const unitPrice = <?= (int)$price ?>;
-const ticketQty = document.getElementById('ticketQty');
-const totalPriceDisplay = document.getElementById('totalPriceDisplay');
-
-function calculateTotal() {
-    const quantity = parseInt(ticketQty.value);
-    const total = unitPrice * quantity;
-    totalPriceDisplay.innerText = total + " SAR";
-}
-
-ticketQty.addEventListener('change', calculateTotal);
-calculateTotal();
-
-function updateNavbar() {
-    const navLinks = document.getElementById('navLinks');
-    const isLoggedIn = localStorage.getItem('isLoggedIn');
-    const isAdmin = localStorage.getItem('isAdmin');
-
-    navLinks.innerHTML = `
-        <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
-        <li class="nav-item"><a class="nav-link" href="Events.php">Events</a></li>
-    `;
-
-    if (isLoggedIn === 'true') {
-        navLinks.innerHTML += `<li class="nav-item"><a class="nav-link logout-link" href="#" onclick="handleLogout()">Logout</a></li>`;
-
-        if (isAdmin === 'true') {
-            navLinks.innerHTML += `<li class="nav-item"><a class="nav-link" href="Admin.php">Admin</a></li>`;
-        }
-    } else {
-        navLinks.innerHTML += `<li class="nav-item"><a class="nav-link" href="login-new.php">Login</a></li>`;
-    }
-}
-
-function handleLogout() {
-    localStorage.removeItem('isLoggedIn');
-    localStorage.removeItem('isAdmin');
-    localStorage.removeItem('userId');
-    alert("Logged out successfully!");
-    window.location.href = "login-new.php";
-}
-
-document.getElementById('bookingForm').addEventListener('submit', function(e) {
-    const isLoggedIn = localStorage.getItem('isLoggedIn');
-    const userId = localStorage.getItem('userId');
-
-    if (isLoggedIn !== "true" || !userId) {
-        e.preventDefault();
-        alert("Please log in to your account first to complete the payment!");
-        window.location.href = "login-new.php";
-        return;
-    }
-
-    const quantity = parseInt(ticketQty.value);
-    const total = unitPrice * quantity;
-
-    document.getElementById('userIdInput').value = userId;
-    document.getElementById('quantityInput').value = quantity;
-    document.getElementById('totalPriceInput').value = total;
-});
-
-updateNavbar();
-</script>
-<script>
-const authParams = new URLSearchParams(window.location.search);
-
-if (authParams.get('auth') === '1') {
-    localStorage.setItem('isLoggedIn', 'true');
-    localStorage.setItem('isAdmin', authParams.get('role') === 'admin' ? 'true' : 'false');
-    localStorage.setItem('userId', authParams.get('id') || '');
-    localStorage.setItem('userName', authParams.get('name') || '');
-
-    const cleanUrl = window.location.origin + window.location.pathname + '?id=' + authParams.get('id_event');
-    window.history.replaceState({}, document.title, cleanUrl);
-}
-</script>
-<script>
-const params = new URLSearchParams(window.location.search);
-const returnUrl = params.get('return');
-
-if (returnUrl) {
-    document.getElementById('returnUrl').value = returnUrl;
-}
-</script>
-<script>
-
-const params = new URLSearchParams(window.location.search);
-
-if (params.get('auth') === '1') {
-    localStorage.setItem('isLoggedIn', 'true');
-    localStorage.setItem('isAdmin', params.get('role') === 'admin' ? 'true' : 'false');
-    localStorage.setItem('userId', params.get('id') || '');
-    localStorage.setItem('userName', params.get('name') || '');
-
-    window.history.replaceState({}, document.title, window.location.pathname);
-}
-</script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="assets/nav.js"></script>
+<script>
+const unitPrice = <?= (int) $price ?>;
+const quantity = document.getElementById('ticketQty');
+function updateTotal() { document.getElementById('totalPriceDisplay').textContent = unitPrice * Number(quantity.value) + ' SAR'; }
+quantity.addEventListener('change', updateTotal);
+updateTotal();
+</script>
 </body>
 </html>

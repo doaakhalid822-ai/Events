@@ -1,42 +1,14 @@
 <?php
-$bookingId = intval($_GET['id'] ?? $_GET['booking_id'] ?? 0);
-
-if ($bookingId <= 0) {
-    die("Invalid booking ID.");
-}
-
-$apiUrl = "http://172.20.10.2/event-system/get_booking.php?booking_id=" . $bookingId;
-
-$json = @file_get_contents($apiUrl);
-
-if ($json === false) {
-    die("Cannot connect to get_booking.php");
-}
-
-$result = json_decode($json, true);
-
-if (!is_array($result)) {
-    die("Invalid JSON response: " . htmlspecialchars($json));
-}
-
-if (empty($result['success'])) {
-    die("Booking not found. API message: " . htmlspecialchars($result['message'] ?? 'No message') . "<br>API URL: " . htmlspecialchars($apiUrl));
-}
-
-$booking = $result['booking'];
-$qrText = "Booking ID: " . $booking['id'] .
-          " | Name: " . $booking['user_name'] .
-          " | Event: " . $booking['event_title'] .
-          " | Tickets: " . $booking['quantity'] .
-          " | Total: " . $booking['total_price'] . " SAR";
-
-$qrUrl = "https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=" . urlencode($qrText);
+require_once __DIR__ . '/bootstrap.php';
+require_user();
+$booking = owned_booking(positive_id($_GET['id'] ?? $_GET['booking_id'] ?? null));
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Booking Confirmation</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Booking Confirmation</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
@@ -128,13 +100,9 @@ $qrUrl = "https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=" . urle
             <p><strong>Booking Date:</strong> <?= htmlspecialchars($booking['booking_date']) ?></p>
         </div>
 
-        <div class="qr-box mt-4">
-            <h5 class="fw-bold" style="color:#4a148c;">Ticket QR Code</h5>
-            <img src="<?= $qrUrl ?>" alt="Booking QR Code">
-        </div>
 
         <div class="mt-4 no-print">
-            <button onclick="window.print()" class="btn btn-purple me-2">Print QR / Ticket</button>
+            <button onclick="window.print()" class="btn btn-purple me-2">Print Ticket</button>
             <a href="Events.php" class="btn btn-outline-primary">Back to Events</a>
         </div>
     </div>

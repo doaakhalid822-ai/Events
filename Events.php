@@ -1,13 +1,6 @@
 <?php
-$apiBase = "http://172.20.10.2/event-system";  // عنوان جهاز الـ Data (الجهاز الثاني)
-
-$json = file_get_contents($apiBase . "/get_events.php");  // جلب بيانات الفعاليات
-$events = json_decode($json, true);  // تحويل البيانات إلى مصفوفة
-
-if (!is_array($events)) {
-    $events = [];
-}
-
+require_once __DIR__ . '/bootstrap.php';
+$events = event_service()->getEvents();
 $cities = [];
 foreach ($events as $event) {
     if (isset($event['city']) && !in_array($event['city'], $cities)) {
@@ -17,7 +10,7 @@ foreach ($events as $event) {
 sort($cities);
 ?>
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -29,7 +22,7 @@ sort($cities);
 <body>
 <nav class="navbar navbar-expand-lg shadow-sm">
     <div class="container">
-        <a class="navbar-brand" href="index.html"> 
+        <a class="navbar-brand" href="index.html">
             <img src="assets/Logo.png" alt="System Logo">
         </a>
         <button class="navbar-toggler navbar-dark" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
@@ -115,80 +108,9 @@ sort($cities);
     </div>
 </footer>
 
-<script>
-    const buttons = document.querySelectorAll('.filter-btn');
-    const items = document.querySelectorAll('.event-item');
 
-    buttons.forEach(btn => {
-        btn.addEventListener('click', () => {
-            buttons.forEach(b => {
-                b.classList.remove('btn-primary');
-                b.classList.add('btn-outline-primary');
-            });
-
-            btn.classList.remove('btn-outline-primary');
-            btn.classList.add('btn-primary');
-
-            const filter = btn.getAttribute('data-filter');
-
-            items.forEach(item => {
-                if (filter === 'all' || item.getAttribute('data-category') === filter) {
-                    item.classList.remove('d-none');
-                } else {
-                    item.classList.add('d-none');
-                }
-            });
-        });
-    });
-
-    function updateNavbar() {
-        const navLinks = document.getElementById('navLinks');
-        const isLoggedIn = localStorage.getItem('isLoggedIn');
-        const isAdmin = localStorage.getItem('isAdmin');
-
-        navLinks.innerHTML = `
-            <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
-            <li class="nav-item"><a class="nav-link active" href="Events.php">Events</a></li>
-        `;
-
-        if (isLoggedIn === 'true') {
-            navLinks.innerHTML += `
-                <li class="nav-item"><a class="nav-link logout-link" onclick="handleLogout()">Logout</a></li>
-            `;
-
-            if (isAdmin === 'true') {
-                navLinks.innerHTML += `
-                    <li class="nav-item"><a class="nav-link" href="Admin.php">Admin</a></li>
-                `;
-            }
-        } else {
-            navLinks.innerHTML += `
-                <li class="nav-item"><a class="nav-link" href="login-new.php">Login</a></li>
-            `;
-        }
-    }
-
-    function handleLogout() {
-        localStorage.removeItem('isLoggedIn');
-        localStorage.removeItem('isAdmin');
-        alert("You have been logged out.");
-        window.location.reload();
-    }
-
-    window.onload = updateNavbar;
-</script>
-<script>
-const params = new URLSearchParams(window.location.search);
-
-if (params.get('auth') === '1') {
-    localStorage.setItem('isLoggedIn', 'true');
-    localStorage.setItem('isAdmin', params.get('role') === 'admin' ? 'true' : 'false');
-    localStorage.setItem('userId', params.get('id') || '');
-    localStorage.setItem('userName', params.get('name') || '');
-
-    window.history.replaceState({}, document.title, window.location.pathname);
-}
-</script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="assets/nav.js"></script>
+<script src="assets/events.js"></script>
 </body>
 </html>
