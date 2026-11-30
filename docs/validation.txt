@@ -1,0 +1,28 @@
+Validation date: 2026-11-30
+Environment: Windows, PHP 8.2.12, MariaDB 10.4.32.
+
+Database setup:
+- Imported canonical event_system.sql into a new disposable database successfully.
+- Used a separate MariaDB data directory; the existing XAMPP database was not modified.
+
+Automated checks:
+- PHP syntax checks: all PHP files, including the CLI migration, passed.
+- JavaScript syntax checks: assets/nav.js and assets/events.js passed.
+- git diff --check: passed.
+- tests/integration.py: 37 checks passed.
+- Existing-password migration: one plaintext fixture converted; a second run converted zero passwords.
+- Migrated account successfully authenticated through password_verify.
+- Cross-account ticket access rejected with 404 for API, confirmation, and print routes.
+- db.php is ignored by Git and excluded from the delivery archive.
+
+Browser checks:
+- Administrator sign-in reached the working dashboard with database-backed totals.
+- City filtering displayed only the selected city's event.
+- Booking two tickets displayed the correct 300 SAR total and confirmation.
+- No browser console errors were recorded during the checked booking flow.
+- Screenshots are included in docs/screenshots/.
+
+Limits:
+- Tests used PHP's development server; Apache .htaccess rules were not exercised.
+- No public deployment or payment processing was tested or configured.
+- This is not a full security audit or production-readiness certification.

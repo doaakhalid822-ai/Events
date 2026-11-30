@@ -1,0 +1,18 @@
+GitHub About
+Event booking web application built with PHP, MySQL, HTML, CSS, and JavaScript, featuring user login, ticket booking, and an admin dashboard for managing events.
+
+Brief description
+A web-based event booking system built with PHP and MySQL that lets users browse events, book tickets, and receive a booking confirmation, while administrators manage events through a dedicated dashboard. Event operations are handled through MySQL stored procedures, and the application runs on a local XAMPP server. Developed as a team project with a classmate.
+
+GitHub Topics
+php mysql event-booking xampp phpmyadmin stored-procedures bootstrap
+
+CV project entry
+Saudi Events | PHP, MySQL, Stored Procedures, HTML, CSS, JavaScript, Bootstrap
+Collaboratively developed an event booking application with a classmate, sharing responsibility for the interface, PHP backend, database integration, and testing. Implemented event browsing, ticket booking, printable confirmations, and an administrative dashboard.
+
+Cover-letter project sentence
+Through a collaborative event booking project built with PHP, MySQL, and stored procedures, I gained hands-on experience in integrating web interfaces, backend logic, and relational databases while working closely with a classmate throughout development and testing.
+
+Interview contribution statement
+My classmate and I worked together across the whole project rather than splitting it into separate modules. We jointly developed the interface, PHP backend, database and stored procedures, and tested the integrated booking workflow.
